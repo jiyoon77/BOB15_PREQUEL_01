@@ -1,5 +1,3 @@
-"""메시지 행 -> 세션 단위 타임라인 집계."""
-
 from __future__ import annotations
 
 from typing import Any, Iterable
@@ -35,7 +33,6 @@ def _join(values: Iterable[str]) -> str:
 
 
 def _sum(rows: list[dict], key: str) -> int:
-    """토큰 컬럼은 usage가 없으면 빈 문자열이다."""
     return sum(r[key] for r in rows if isinstance(r[key], int))
 
 

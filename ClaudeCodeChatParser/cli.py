@@ -1,11 +1,3 @@
-"""Claude Code 대화 로그 -> CSV 파서 CLI.
-
-  python -m ClaudeCodeChatParser --root ~/.claude --out ./out
-
-원본은 절대 쓰지 않는다. 읽기 전용으로 열고, 파싱 전후 SHA-256을
-비교해 무결성 결과를 sources.csv에 남긴다.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -64,7 +56,6 @@ def _parse(result: ScanResult, preview_chars: int):
             src.rehash()
             continue
 
-        # tool_use는 assistant 객체에, 결과는 뒤따르는 user 객체에 있다.
         pending: dict[str, dict] = {}
         for line_no, obj in iter_records(src):
             row = message_row(obj, src, line_no, preview_chars)

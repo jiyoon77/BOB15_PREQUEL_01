@@ -1,9 +1,3 @@
-"""대상 JSONL 탐색 및 무결성 해시 산출.
-
-원본은 읽기 전용으로만 열고, 파싱 전후 SHA-256을 비교해 분석 중
-원본이 변경되지 않았음을 입증한다.
-"""
-
 from __future__ import annotations
 
 import hashlib
@@ -15,7 +9,6 @@ from pathlib import Path
 
 _CHUNK = 1024 * 1024
 
-# <session-uuid>/subagents/agent-<agentId>.jsonl
 _AGENT_FILE = re.compile(r"^agent-(?P<agent_id>.+)$")
 _UUID = re.compile(
     r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", re.I
@@ -36,11 +29,9 @@ def _utc(ts: float) -> str:
 
 @dataclass
 class SourceFile:
-    """수집 대상 파일 하나와 그 무결성 정보."""
-
     path: Path
     root: Path
-    kind: str  # "session" | "subagent" | "history"
+    kind: str
     project_dir: str = ""
     session_id: str = ""
     agent_id: str = ""
@@ -60,7 +51,6 @@ class SourceFile:
 
     @property
     def integrity_ok(self) -> bool:
-        """파싱 전후 해시가 같아야 한다. 다르면 분석 중 원본이 변경된 것."""
         return bool(self.sha256_before) and self.sha256_before == self.sha256_after
 
     def stat_and_hash(self) -> None:
@@ -84,7 +74,6 @@ class ScanResult:
 
 
 def _classify(path: Path, projects_dir: Path) -> tuple[str, str, str, str]:
-    """(kind, project_dir, session_id, agent_id)를 경로에서 추론한다."""
     rel = path.relative_to(projects_dir)
     parts = rel.parts
     project_dir = parts[0] if parts else ""
@@ -99,7 +88,6 @@ def _classify(path: Path, projects_dir: Path) -> tuple[str, str, str, str]:
 
 
 def scan(root: Path, include_history: bool = True) -> ScanResult:
-    """~/.claude 아래에서 대화 로그 JSONL을 모두 찾아 해시까지 채운다."""
     root = root.expanduser().resolve()
     result = ScanResult(root=root)
     projects_dir = root / "projects"
@@ -130,6 +118,5 @@ def scan(root: Path, include_history: bool = True) -> ScanResult:
 
 
 def default_root() -> Path:
-    """CLAUDE_CONFIG_DIR 환경변수를 존중하되 기본값은 ~/.claude."""
     env = os.environ.get("CLAUDE_CONFIG_DIR")
     return Path(env) if env else Path.home() / ".claude"

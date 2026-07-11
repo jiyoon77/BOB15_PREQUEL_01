@@ -1,5 +1,3 @@
-"""CSV 출력. 기본 인코딩은 utf-8-sig — BOM이 없으면 Excel이 한글을 깨뜨린다."""
-
 from __future__ import annotations
 
 import csv
@@ -14,7 +12,6 @@ SOURCE_COLUMNS = [
 
 
 def _cell(value: Any) -> Any:
-    # Excel은 소문자 true/false를 문자열로, 대문자 TRUE/FALSE를 불리언으로 읽는다.
     if isinstance(value, bool):
         return "TRUE" if value else "FALSE"
     if value is None:
